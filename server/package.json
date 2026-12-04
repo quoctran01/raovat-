@@ -1,0 +1,28 @@
+{
+  "name": "raovat-server",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Backend cho trang rao vat cua nguoi Viet tai Hoa Ky",
+  "engines": {
+    "node": ">=22.5.0"
+  },
+  "scripts": {
+    "dev": "node --env-file-if-exists=../.env.local --env-file-if-exists=.env --watch src/index.js",
+    "start": "node --env-file-if-exists=../.env.local --env-file-if-exists=.env src/index.js",
+    "seed": "node --env-file-if-exists=../.env.local --env-file-if-exists=.env src/seed.js",
+    "reset": "node --env-file-if-exists=../.env.local --env-file-if-exists=.env src/seed.js --reset",
+    "import": "node --env-file-if-exists=../.env.local --env-file-if-exists=.env src/import-raovat.js",
+    "test-user": "node --env-file-if-exists=../.env.local --env-file-if-exists=.env src/make-test-user.js",
+    "migrate": "node --env-file-if-exists=../.env.local --env-file-if-exists=.env src/migrate.js",
+    "migrate:data": "node --env-file-if-exists=../.env.local --env-file-if-exists=.env src/migrate-data.js"
+  },
+  "dependencies": {
+    "@libsql/client": "0.18.0",
+    "@vercel/blob": "2.9.0",
+    "cors": "2.8.6",
+    "express": "4.22.3",
+    "multer": "2.5.0",
+    "nodemailer": "10.6.1"
+  }
+}

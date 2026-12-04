@@ -1,0 +1,33 @@
+{
+  "name": "raovat",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Trang rao vat cua nguoi Viet tai Hoa Ky",
+  "engines": {
+    "node": ">=22.5.0"
+  },
+  "workspaces": [
+    "web",
+    "server"
+  ],
+  "scripts": {
+    "build": "npm run build --workspace raovat-web",
+    "dev": "npm run dev --workspace raovat-server",
+    "dev:web": "npm run dev --workspace raovat-web",
+    "migrate": "node server/src/migrate.js",
+    "migrate:data": "node server/src/migrate-data.js",
+    "start": "node server/src/index.js"
+  },
+  "dependencies": {
+    "@libsql/client": "0.18.0",
+    "@vercel/blob": "2.9.0",
+    "cors": "2.8.6",
+    "express": "4.22.3",
+    "multer": "2.5.0",
+    "nodemailer": "10.6.1"
+  },
+  "overrides": {
+    "zod": "^4.6.7"
+  }
+}

@@ -1,0 +1,36 @@
+# Nhung gi KHONG duoc gui len Vercel.
+#
+# Quan trong nhat la may tap tin .env: chung chua khoa ky phien va mat khau
+# quan tri. Tren Vercel cac gia tri do phai nam trong phan Environment
+# Variables cua du an, khong phai trong goi ma nguon duoc tai len.
+
+.env
+.env.*
+!.env.example
+server/.env
+server/.env.*
+!server/.env.example
+
+node_modules
+*/node_modules
+
+# Co so du lieu SQLite cu va hinh cu tren dia. Da chuyen sang Turso va
+# Vercel Blob, va he tep tren Vercel la chi-doc nen chung vo dung o do.
+server/data
+server/uploads
+
+# Ban build cua frontend duoc dung lai tren Vercel, khong gui ban cu len.
+web/dist
+
+# Rac. Duong dan co dau / o dau la chi tinh o thu muc goc — khong neo nhu vay
+# thi "index.html" khop ca web/index.html, ma thieu tep do la Vite khong build
+# duoc.
+*.log
+*.bak
+.DS_Store
+/index.html
+/README.md
+server/TAI-KHOAN-TEST.md
+
+# Script dong bo chay tren may, khong can gui len Vercel
+tools

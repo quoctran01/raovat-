@@ -1,0 +1,23 @@
+node_modules/
+dist/
+
+# Khoá bí mật: không bao giờ đưa lên GitHub. Chỉ giữ các tệp mẫu .env.example
+.env
+.env.*
+.env*
+!.env.example
+*.bak
+# Mật khẩu tài khoản thử (sinh bởi npm run test-user)
+server/TAI-KHOAN-TEST.md
+
+# Dữ liệu và hình cũ trên đĩa (đã chuyển sang Turso + Vercel Blob)
+server/data/
+server/uploads/
+
+.vercel
+
+# Công cụ đồng bộ đã là repo riêng: github.com/quoctran01/raovat-dong-bo
+tools/
+
+*.log
+.DS_Store
