@@ -55,7 +55,6 @@ export function MailOffNotice() {
         <h4>{t('mail.offTitle')}</h4>
         <ul>
           <li>{t('mail.offBody')}</li>
-          <li>{t('mail.offFix')}</li>
         </ul>
       </div>
     </div>

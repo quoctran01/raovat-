@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { Icon } from '../icons';
 import { useMeta, useToast } from '../store';
 import { useI18n } from '../i18n';
+import { CONTACT } from '../lib/contact';
 
 /* ---------------- thông báo nổi ---------------- */
 export function Toasts() {
@@ -145,19 +146,20 @@ export function Footer() {
             </ul>
           </div>
 
-          <div>
-            <h4>{t('foot.contact')}</h4>
-            <div className="contact-row">
-              <Copyable icon="phone" value="(714) 555-0188" label={t('foot.copyPhone')} />
-              <Copyable icon="mail" value="raovat@raovatviet.com" label={t('foot.copyMail')} />
+          {(CONTACT.PHONE || CONTACT.EMAIL) && (
+            <div>
+              <h4>{t('foot.contact')}</h4>
+              <div className="contact-row">
+                {CONTACT.PHONE && <Copyable icon="phone" value={CONTACT.PHONE} label={t('foot.copyPhone')} />}
+                {CONTACT.EMAIL && <Copyable icon="mail" value={CONTACT.EMAIL} label={t('foot.copyMail')} />}
+              </div>
             </div>
-          </div>
+          )}
         </div>
 
         <div className="copyline">
           <span>{t('foot.copy', { y: new Date().getFullYear() })}</span>
           <span>
-            {t('foot.legal')}{' '}
             <Link to="/quan-tri" style={{ color: 'inherit' }}>{t('foot.admin')}</Link>
           </span>
         </div>

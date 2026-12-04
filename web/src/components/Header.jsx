@@ -4,6 +4,7 @@ import { Icon } from '../icons';
 import { useMeta, usePrefs, useToast } from '../store';
 import { useAuth } from '../auth';
 import { useI18n } from '../i18n';
+import { CONTACT } from '../lib/contact';
 import { Drawer } from './Drawer';
 
 /** Nút đổi tiếng Việt / English. */
@@ -37,9 +38,11 @@ export function TopBar() {
         <Link to="/huong-dan#gia-bieu" className="tb-hide">{t('nav.rates')}</Link>
         <span className="spacer" />
         <LangSwitch compact />
-        <span className="tb-contact tb-hide">
-          <Icon name="phone" /> (714) 555-0188
-        </span>
+        {CONTACT.PHONE && (
+          <span className="tb-contact tb-hide">
+            <Icon name="phone" /> {CONTACT.PHONE}
+          </span>
+        )}
       </div>
     </div>
   );

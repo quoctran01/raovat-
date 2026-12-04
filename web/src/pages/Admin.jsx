@@ -34,8 +34,6 @@ export function Admin() {
             <h4>{t('admin.offHead')}</h4>
             <ul>
               <li>{t('admin.off1')}</li>
-              <li>{t('admin.off2')}</li>
-              <li>{t('admin.off3')}</li>
             </ul>
           </div>
         </div>
@@ -76,7 +74,6 @@ function Login({ onDone }) {
     <div className="wrap page narrow">
       <div className="page-head">
         <h1>{t('admin.login')}</h1>
-        <p className="sub">{t('admin.loginSub')}</p>
       </div>
 
       <form className="form-card" onSubmit={submit} style={{ maxWidth: 420 }}>
