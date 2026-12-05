@@ -8,6 +8,30 @@
       "includeFiles": "web/dist/index.html"
     }
   },
+  "redirects": [
+    {
+      "source": "/:path*",
+      "has": [
+        {
+          "type": "host",
+          "value": "raovat-eight.vercel.app"
+        }
+      ],
+      "destination": "https://gocraovatviet.com/:path*",
+      "permanent": true
+    },
+    {
+      "source": "/:path*",
+      "has": [
+        {
+          "type": "host",
+          "value": "www.gocraovatviet.com"
+        }
+      ],
+      "destination": "https://gocraovatviet.com/:path*",
+      "permanent": true
+    }
+  ],
   "rewrites": [
     {
       "source": "/api/(.*)",

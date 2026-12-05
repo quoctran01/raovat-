@@ -42,7 +42,7 @@ export const MAIL = {
   port: Number(process.env.SMTP_PORT || 587),
   user: process.env.SMTP_USER || '',
   pass: process.env.SMTP_PASS || '',
-  from: process.env.MAIL_FROM || 'Rao Vat Viet <no-reply@raovatviet.com>',
+  from: process.env.MAIL_FROM || 'Goc Rao Vat Viet <no-reply@gocraovatviet.com>',
 };
 
 /** Đã khai báo đủ để gửi thư thật hay chưa. Chưa thì thư chỉ ghi vào data/emails.log. */
