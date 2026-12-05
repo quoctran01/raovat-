@@ -1,4 +1,4 @@
-# Rao Vặt Việt
+# Góc Rao Vặt Việt
 
 Trang rao vặt cho cộng đồng người Việt tại Hoa Kỳ: nhà cho thuê, phòng ở ghép, việc nail,
 việc hãng, xe bán, sang nhượng cơ sở, dịch vụ sửa chữa, khai thuế, cơm tháng, tìm người thân.
@@ -79,7 +79,7 @@ SMTP_HOST=smtp.gmail.com
 SMTP_PORT=587
 SMTP_USER=ban@gmail.com
 SMTP_PASS=<app password, không phải mật khẩu Gmail>
-MAIL_FROM=Rao Vat Viet <no-reply@trangcuaban.com>
+MAIL_FROM=Goc Rao Vat Viet <no-reply@trangcuaban.com>
 ```
 
 Nhà nào cũng được, chỉ đổi ba dòng SMTP:

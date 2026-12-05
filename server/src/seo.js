@@ -3,7 +3,7 @@
 
    Trang web là React chạy trên trình duyệt, nên HTML gốc của mọi địa chỉ đều
    giống hệt nhau. Google còn chạy JS để đọc, nhưng Facebook, Zalo, Messenger,
-   Bing... thì không: dán link một tin rao chỉ hiện "Rao Vặt Việt" chung chung.
+   Bing... thì không: dán link một tin rao chỉ hiện "Góc Rao Vặt Việt" chung chung.
 
    Ở đây lấy index.html đã build, thay tiêu đề, mô tả, thẻ og:*, canonical,
    robots và JSON-LD theo từng trang rồi trả về. Phần thân vẫn để React vẽ.
@@ -17,10 +17,10 @@ import { db, rowToAd } from './db.js';
 import { WEB_DIST, APP_URL } from './config.js';
 import { CATEGORIES, GROUP_BY_ID, SUB_BY_ID } from './lib/taxonomy.js';
 
-const SITE_NAME = 'Rao Vặt Việt';
+const SITE_NAME = 'Góc Rao Vặt Việt';
 /** Tên người đăng mà tools/dong-bo-nvrv gắn cho tin đồng bộ về. */
 const IMPORTED_SELLER = 'Người Việt Rao Vặt';
-const DEFAULT_TITLE = 'Rao Vặt Việt — Chợ rao vặt của người Việt tại Hoa Kỳ';
+const DEFAULT_TITLE = 'Góc Rao Vặt Việt — Chợ rao vặt của người Việt tại Hoa Kỳ';
 const DEFAULT_DESC =
   'Nhà cho thuê, phòng ở ghép, việc nail, việc hãng, xe bán, sang nhượng cơ sở và dịch vụ trong cộng đồng người Việt tại Hoa Kỳ. Đăng tin miễn phí.';
 

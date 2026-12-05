@@ -71,7 +71,7 @@ export function resetEmail({ to, name, token, minutes }) {
   const text = [
     `Chào ${name},`,
     '',
-    'Có người vừa xin đặt lại mật khẩu cho tài khoản Rao Vặt Việt của bạn.',
+    'Có người vừa xin đặt lại mật khẩu cho tài khoản Góc Rao Vặt Việt của bạn.',
     `Bấm vào đường dẫn dưới đây để đặt mật khẩu mới. Đường dẫn hết hạn sau ${minutes} phút và chỉ dùng được một lần.`,
     '',
     link,
@@ -82,20 +82,20 @@ export function resetEmail({ to, name, token, minutes }) {
     '',
     `Hello ${name},`,
     '',
-    'Someone asked to reset the password for your Rao Vat Viet account.',
+    'Someone asked to reset the password for your Goc Rao Vat Viet account.',
     `Open the link below to set a new password. It expires in ${minutes} minutes and works only once.`,
     '',
     link,
     '',
     'If this was not you, ignore this email. Your current password stays as it is.',
     '',
-    'Rao Vặt Việt',
+    'Góc Rao Vặt Việt',
   ].join('\n');
 
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const html = `<!doctype html><html><body style="margin:0;background:#f6f7f9;padding:24px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;color:#141821">
   <div style="max-width:540px;margin:0 auto;background:#fff;border:1px solid #e0e5ec;border-radius:16px;padding:28px">
-    <div style="font-size:19px;font-weight:700;color:#c2102c;margin-bottom:18px">Rao Vặt Việt</div>
+    <div style="font-size:19px;font-weight:700;color:#c2102c;margin-bottom:18px">Góc Rao Vặt Việt</div>
 
     <p style="margin:0 0 12px">Chào ${esc(name)},</p>
     <p style="margin:0 0 12px;color:#596377;line-height:1.6">
@@ -127,7 +127,7 @@ export function resetEmail({ to, name, token, minutes }) {
 
   return {
     to,
-    subject: 'Đặt lại mật khẩu Rao Vặt Việt · Reset your password',
+    subject: 'Đặt lại mật khẩu Góc Rao Vặt Việt · Reset your password',
     text,
     html,
   };
@@ -142,7 +142,7 @@ export function verifyEmailMessage({ to, name, token, hours }) {
   const text = [
     `Chào ${name},`,
     '',
-    'Cảm ơn bạn đã mở tài khoản trên Rao Vặt Việt.',
+    'Cảm ơn bạn đã mở tài khoản trên Góc Rao Vặt Việt.',
     `Bấm vào đường dẫn dưới đây để xác minh địa chỉ email. Đường dẫn hết hạn sau ${hours} giờ.`,
     '',
     link,
@@ -154,7 +154,7 @@ export function verifyEmailMessage({ to, name, token, hours }) {
     '',
     `Hello ${name},`,
     '',
-    'Thanks for creating an account on Rao Vat Viet.',
+    'Thanks for creating an account on Goc Rao Vat Viet.',
     `Open the link below to verify your email address. It expires in ${hours} hours.`,
     '',
     link,
@@ -162,13 +162,13 @@ export function verifyEmailMessage({ to, name, token, hours }) {
     'Posting is enabled once your email is verified. This keeps junk off the board.',
     'If you did not sign up, ignore this email.',
     '',
-    'Rao Vặt Việt',
+    'Góc Rao Vặt Việt',
   ].join('\n');
 
   const esc = (x) => String(x).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const html = `<!doctype html><html><body style="margin:0;background:#f6f7f9;padding:24px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;color:#141821">
   <div style="max-width:540px;margin:0 auto;background:#fff;border:1px solid #e0e5ec;border-radius:16px;padding:28px">
-    <div style="font-size:19px;font-weight:700;color:#c2102c;margin-bottom:18px">Rao Vặt Việt</div>
+    <div style="font-size:19px;font-weight:700;color:#c2102c;margin-bottom:18px">Góc Rao Vặt Việt</div>
 
     <p style="margin:0 0 12px">Chào ${esc(name)},</p>
     <p style="margin:0 0 12px;color:#596377;line-height:1.6">
@@ -198,5 +198,5 @@ export function verifyEmailMessage({ to, name, token, hours }) {
   </div>
 </body></html>`;
 
-  return { to, subject: 'Xác minh email Rao Vặt Việt · Verify your email', text, html };
+  return { to, subject: 'Xác minh email Góc Rao Vặt Việt · Verify your email', text, html };
 }

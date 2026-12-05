@@ -12,9 +12,9 @@ export const LANGS = [
 ];
 
 const vi = {
-  'app.name': 'Rao Vặt Việt',
+  'app.name': 'Góc Rao Vặt Việt',
   'app.tagline': 'Chợ rao vặt người Việt tại Mỹ',
-  'app.title': 'Rao Vặt Việt — Chợ rao vặt của người Việt tại Hoa Kỳ',
+  'app.title': 'Góc Rao Vặt Việt — Chợ rao vặt của người Việt tại Hoa Kỳ',
 
   'nav.home': 'Trang nhà',
   'nav.rules': 'Thể lệ',
@@ -157,7 +157,7 @@ const vi = {
   'detail.copyPhone': 'Chép số điện thoại',
   'detail.copied': 'Đã chép số: {v}',
   'detail.saved': 'Đã lưu tin',
-  'detail.callNote': 'Khi gọi, hãy nói bạn thấy tin trên Rao Vặt Việt.',
+  'detail.callNote': 'Khi gọi, hãy nói bạn thấy tin trên Góc Rao Vặt Việt.',
   'detail.related': 'Tin khác trong mục {cat}',
   'detail.seeCat': 'Xem hết mục này',
   'detail.error': 'Không mở được tin này',
@@ -334,7 +334,7 @@ const vi = {
   'foot.rates': 'Giá biểu',
   'foot.safety': 'Giao dịch an toàn',
   'foot.mine': 'Tin tôi đã đăng',
-  'foot.copy': '© {y} Rao Vặt Việt. Tin đăng thuộc về người đăng.',
+  'foot.copy': '© {y} Góc Rao Vặt Việt. Tin đăng thuộc về người đăng.',
   'foot.admin': 'Quản trị',
   'foot.copyPhone': 'Chép số điện thoại',
   'foot.copyMail': 'Chép địa chỉ email',
@@ -508,7 +508,7 @@ const vi = {
   'verify.alreadyDone': 'Email này đã xác minh rồi.',
   'verify.needTitle': 'Xác minh email trước đã',
   'verify.needSub': 'Tài khoản của bạn đã tạo xong, nhưng cần xác minh email mới đăng tin được. Chúng tôi làm vậy để trang bớt tin rác.',
-  'verify.needStep1': 'Mở hộp thư {email}, tìm thư từ Rao Vặt Việt.',
+  'verify.needStep1': 'Mở hộp thư {email}, tìm thư từ Góc Rao Vặt Việt.',
   'verify.needStep2': 'Bấm nút xác minh trong thư. Đường dẫn hết hạn sau {n} giờ.',
   'verify.needStep3': 'Quay lại đây là đăng tin được ngay.',
   'verify.notInInbox': 'Không thấy thư? Xem trong mục spam hoặc quảng cáo, rồi bấm gửi lại.',
@@ -537,9 +537,9 @@ const vi = {
 };
 
 const en = {
-  'app.name': 'Rao Vặt Việt',
+  'app.name': 'Góc Rao Vặt Việt',
   'app.tagline': 'Vietnamese classifieds in the US',
-  'app.title': 'Rao Vặt Việt — Vietnamese Classified Ads in the US',
+  'app.title': 'Góc Rao Vặt Việt — Vietnamese Classified Ads in the US',
 
   'nav.home': 'Home',
   'nav.rules': 'Rules',
@@ -682,7 +682,7 @@ const en = {
   'detail.copyPhone': 'Copy phone number',
   'detail.copied': 'Copied: {v}',
   'detail.saved': 'Saved',
-  'detail.callNote': 'When you call, mention you saw the listing on Rao Vặt Việt.',
+  'detail.callNote': 'When you call, mention you saw the listing on Góc Rao Vặt Việt.',
   'detail.related': 'More in {cat}',
   'detail.seeCat': 'See the whole category',
   'detail.error': 'Could not open this listing',
@@ -859,7 +859,7 @@ const en = {
   'foot.rates': 'Rates',
   'foot.safety': 'Staying safe',
   'foot.mine': 'Listings I posted',
-  'foot.copy': '© {y} Rao Vặt Việt. Listings belong to the people who posted them.',
+  'foot.copy': '© {y} Góc Rao Vặt Việt. Listings belong to the people who posted them.',
   'foot.admin': 'Moderation',
   'foot.copyPhone': 'Copy phone number',
   'foot.copyMail': 'Copy email address',
@@ -1031,7 +1031,7 @@ const en = {
   'verify.alreadyDone': 'This email is already verified.',
   'verify.needTitle': 'Verify your email first',
   'verify.needSub': 'Your account is created, but posting needs a verified email. This keeps junk off the board.',
-  'verify.needStep1': 'Open the inbox for {email} and find the message from Rao Vat Viet.',
+  'verify.needStep1': 'Open the inbox for {email} and find the message from Goc Rao Vat Viet.',
   'verify.needStep2': 'Tap the verify button in it. The link expires in {n} hours.',
   'verify.needStep3': 'Come back here and you can post right away.',
   'verify.notInInbox': 'No email? Check spam or promotions, then send it again.',
