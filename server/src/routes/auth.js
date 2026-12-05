@@ -479,6 +479,6 @@ router.post(
   ash(async (req, res) => {
     if (req.user.email_verified) return res.json({ ok: true, alreadyVerified: true });
     res.json({ ok: true });
-    await issueVerification(req.user);
+    afterResponse('verify', () => issueVerification(req.user));
   }),
 );
