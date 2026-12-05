@@ -9,7 +9,8 @@ import { SUB_BY_ID } from '../lib/taxonomy.js';
 import { ash } from '../lib/ash.js';
 
 /* ==========================================================================
-   POST /api/import/ads — nhận tin chuyển sang từ nguoivietraovat.com.
+   POST /api/import/ads — nhận tin chuyển sang từ nguoivietraovat.com
+   (source 'nvrv', mặc định) hoặc từ các nhóm Facebook (source 'fb').
 
    Do script tools/dong-bo-nvrv/dong_bo.py gọi mỗi ngày. Không dành cho
    người dùng: phải kèm header  Authorization: Bearer <IMPORT_TOKEN>.
@@ -30,7 +31,6 @@ import { ash } from '../lib/ash.js';
 export const router = express.Router();
 
 const DAY_MS = 86_400_000;
-const MARK = 'import:nvrv';
 const MAX_ADS = 25;
 const MAX_IMG_BYTES = 4 * 1024 * 1024;
 const EXT = { jpg: 'jpg', png: 'png', webp: 'webp' };
@@ -76,6 +76,27 @@ function laHinhTrangCu(s) {
   }
 }
 
+/** Hình từ máy chủ ảnh của Facebook (scontent-*.xx.fbcdn.net), chỉ https. */
+function laHinhFacebook(s) {
+  try {
+    const u = new URL(s);
+    return u.protocol === 'https:' && /(^|\.)fbcdn\.net$/i.test(u.hostname);
+  } catch {
+    return false;
+  }
+}
+
+/*
+ * Các nguồn được phép nhập. Mỗi nguồn có dấu riêng ở cột ip để lần chạy sau
+ * chỉ cập nhật tin do chính nguồn đó nạp, không đụng tin người dùng tự đăng.
+ *   nvrv — tools/dong-bo-nvrv/dong_bo.py (mặc định khi không ghi source)
+ *   fb   — fb-group-watcher (bài trong các nhóm Facebook)
+ */
+const NGUON = {
+  nvrv: { mark: 'import:nvrv', idRe: /^\d{1,12}$/, hinhOk: laHinhTrangCu },
+  fb: { mark: 'import:fb', idRe: /^[A-Za-z0-9_-]{1,40}$/, hinhOk: laHinhFacebook },
+};
+
 /** Tải một hình và đẩy sang Blob. Tên tệp cố định theo địa chỉ gốc. Lỗi thì trả null. */
 async function chuyenHinh(src) {
   try {
@@ -111,15 +132,18 @@ const upsert = `
     phone = excluded.phone, images = excluded.images, search_text = excluded.search_text,
     created_at = excluded.created_at, updated_at = excluded.updated_at,
     expires_at = excluded.expires_at
-  WHERE ads.ip = '${MARK}'`;
+  WHERE ads.ip = excluded.ip`;
 
 async function nhapMotTin(raw, voHinh) {
+  const tenNguon = String(raw?.source || 'nvrv');
+  const nguon = Object.hasOwn(NGUON, tenNguon) ? NGUON[tenNguon] : null;
   const sourceId = String(raw?.sourceId || '').trim();
-  if (!/^\d{1,12}$/.test(sourceId)) return { sourceId, ketQua: 'loi', loi: { sourceId: 'invalid' } };
+  if (!nguon) return { sourceId, ketQua: 'loi', loi: { source: 'invalid' } };
+  if (!nguon.idRe.test(sourceId)) return { sourceId, ketQua: 'loi', loi: { sourceId: 'invalid' } };
 
-  const id = crypto.createHash('sha256').update(`nvrv:${sourceId}`).digest('hex').slice(0, 12);
+  const id = crypto.createHash('sha256').update(`${tenNguon}:${sourceId}`).digest('hex').slice(0, 12);
   const cu = await db.prepare('SELECT ip, images FROM ads WHERE id = ?').get(id);
-  if (cu && cu.ip !== MARK) return { sourceId, id, ketQua: 'bo-qua', lyDo: 'tin khong do script nap' };
+  if (cu && cu.ip !== nguon.mark) return { sourceId, id, ketQua: 'bo-qua', lyDo: 'tin khong do script nap' };
 
   const kt = validateAd({ ...raw, images: [] });
   if (!kt.ok) return { sourceId, id, ketQua: 'loi', loi: kt.errors };
@@ -130,7 +154,7 @@ async function nhapMotTin(raw, voHinh) {
   try { images = JSON.parse(cu?.images || '[]'); } catch { images = []; }
   if (!images.length && !voHinh) {
     const nguonHinh = (Array.isArray(raw.imageUrls) ? raw.imageUrls : [])
-      .map(String).filter(laHinhTrangCu).slice(0, 4);
+      .map(String).filter(nguon.hinhOk).slice(0, 4);
     images = (await Promise.all(nguonHinh.map(chuyenHinh))).filter(Boolean);
   }
 
@@ -141,7 +165,9 @@ async function nhapMotTin(raw, voHinh) {
 
   await db.prepare(upsert).run(
     id, v.cat, v.title, v.price, v.unit, v.city, v.area, v.descr, v.seller, v.phone, '',
-    JSON.stringify(images), 0, 'live', searchText, crypto.randomBytes(24).toString('hex'), MARK, '',
+    // status chỉ áp dụng lúc thêm mới; lúc cập nhật không đụng tới (tin admin đã ẩn vẫn ẩn)
+    JSON.stringify(images), 0, raw.status === 'hidden' ? 'hidden' : 'live', searchText,
+    crypto.randomBytes(24).toString('hex'), nguon.mark, '',
     createdAt, now, createdAt + AD_DAYS * DAY_MS,
   );
   return { sourceId, id, ketQua: cu ? 'cap-nhat' : 'them', soHinh: images.length };
