@@ -9,6 +9,9 @@ import { DATA_DIR, MAIL, APP_URL } from '../config.js';
    ========================================================================== */
 
 const LOG_FILE = path.join(DATA_DIR, 'emails.log');
+// Logo ở đầu thư. Phải là địa chỉ tuyệt đối mà máy chủ thư của người nhận tải
+// được, nên lấy theo APP_URL (trên production là https://gocraovatviet.com).
+const LOGO_URL = `${APP_URL}/email-logo.png`;
 let transport = null;
 let transportTried = false;
 
@@ -96,7 +99,10 @@ export function resetEmail({ to, name, token, minutes }) {
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const html = `<!doctype html><html><body style="margin:0;background:#f6f7f9;padding:24px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;color:#141821">
   <div style="max-width:540px;margin:0 auto;background:#fff;border:1px solid #e0e5ec;border-radius:16px;padding:28px">
-    <div style="font-size:19px;font-weight:700;color:#c2102c;margin-bottom:18px">Góc Rao Vặt Việt</div>
+    <table role="presentation" cellpadding="0" cellspacing="0" style="margin-bottom:18px"><tr>
+      <td style="padding-right:10px"><img src="${LOGO_URL}" width="40" height="40" alt="" style="display:block;border-radius:9px"></td>
+      <td style="font-size:19px;font-weight:700;color:#c2102c">Góc Rao Vặt Việt</td>
+    </tr></table>
 
     <p style="margin:0 0 12px">Chào ${esc(name)},</p>
     <p style="margin:0 0 12px;color:#596377;line-height:1.6">
@@ -169,7 +175,10 @@ export function verifyEmailMessage({ to, name, token, hours }) {
   const esc = (x) => String(x).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const html = `<!doctype html><html><body style="margin:0;background:#f6f7f9;padding:24px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;color:#141821">
   <div style="max-width:540px;margin:0 auto;background:#fff;border:1px solid #e0e5ec;border-radius:16px;padding:28px">
-    <div style="font-size:19px;font-weight:700;color:#c2102c;margin-bottom:18px">Góc Rao Vặt Việt</div>
+    <table role="presentation" cellpadding="0" cellspacing="0" style="margin-bottom:18px"><tr>
+      <td style="padding-right:10px"><img src="${LOGO_URL}" width="40" height="40" alt="" style="display:block;border-radius:9px"></td>
+      <td style="font-size:19px;font-weight:700;color:#c2102c">Góc Rao Vặt Việt</td>
+    </tr></table>
 
     <p style="margin:0 0 12px">Chào ${esc(name)},</p>
     <p style="margin:0 0 12px;color:#596377;line-height:1.6">
