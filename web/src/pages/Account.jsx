@@ -4,6 +4,7 @@ import { Icon } from '../icons';
 import { useAuth } from '../auth';
 import { useI18n, localeOf } from '../i18n';
 import { useToast } from '../store';
+import { api } from '../api';
 import { Crumbs } from '../components/Misc';
 import { ResendButton } from './VerifyEmail';
 import { apiMessage, fieldMessage, nf, phoneAsYouType } from '../lib/format';
@@ -30,6 +31,22 @@ export function SignIn({ mode = 'in' }) {
   if (user) return <Navigate to={back} replace />;
 
   const set = (patch) => setForm({ ...form, ...patch });
+
+  // Mở tài khoản: gõ xong ô email thì hỏi máy chủ ngay xem đã có tài khoản
+  // chưa, để báo trùng trước khi người dùng điền hết cả biểu mẫu.
+  async function checkEmailTaken() {
+    if (!isUp) return;
+    const addr = form.email.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(addr)) return;
+    try {
+      const r = await api.emailStatus(addr);
+      setErrors((old) => {
+        if (r.exists) return { ...old, email: 'email_taken' };
+        if (old.email === 'email_taken') { const { email, ...rest } = old; return rest; }
+        return old;
+      });
+    } catch { /* lỗi mạng: để máy chủ báo lại lúc bấm nút */ }
+  }
 
   function localCheck() {
     const e = {};
@@ -65,6 +82,7 @@ export function SignIn({ mode = 'in' }) {
       nav(back, { replace: true });
     } catch (err) {
       if (err.fields) setErrors(err.fields);
+      else if (err.code === 'email_taken') setErrors({ email: 'email_taken' });
       else toast(apiMessage(err, t), 'bad');
     } finally {
       setBusy(false);
@@ -99,9 +117,20 @@ export function SignIn({ mode = 'in' }) {
           <div className={row('email')}>
             <label htmlFor="a-email">{t('auth.email')} <span className="req">*</span></label>
             <input id="a-email" className="ctl" {...bad('email')} type="email" autoFocus={!isUp} maxLength={160}
-                   value={form.email} onChange={(e) => set({ email: e.target.value })}
+                   value={form.email}
+                   onChange={(e) => {
+                     set({ email: e.target.value });
+                     if (errors.email) setErrors(({ email, ...rest }) => rest);
+                   }}
+                   onBlur={checkEmailTaken}
                    autoComplete="email" inputMode="email" />
-            <span className="err" id="e-email" role="alert">{err('email')}</span>
+            <span className="err" id="e-email" role="alert">
+              {err('email')}
+              {errors.email === 'email_taken' && (
+                <> <Link to="/dang-nhap" style={{ fontWeight: 600 }}>{t('auth.goSignIn')}</Link>
+                {' · '}<Link to="/quen-mat-khau" style={{ fontWeight: 600 }}>{t('auth.forgot')}</Link></>
+              )}
+            </span>
           </div>
 
           <div className={row('password')}>

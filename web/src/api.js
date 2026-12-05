@@ -88,6 +88,7 @@ export const api = {
   verifyEmail: (token) => request(`/api/auth/verify/${encodeURIComponent(token)}`),
   resendVerification: () => request('/api/auth/resend', { method: 'POST' }),
   forgot: (email) => request('/api/auth/forgot', { method: 'POST', body: { email } }),
+  emailStatus: (email) => request(`/api/auth/email-status?email=${encodeURIComponent(email)}`),
   checkReset: (token) => request(`/api/auth/reset/${encodeURIComponent(token)}`),
   resetPassword: (token, password) => request('/api/auth/reset', { method: 'POST', body: { token, password } }),
 

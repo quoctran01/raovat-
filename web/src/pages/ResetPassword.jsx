@@ -39,7 +39,9 @@ export function Forgot() {
       await api.forgot(addr);
       setSentTo(addr);
     } catch (ex) {
-      toast(apiMessage(ex, t), 'bad');
+      if (ex.code === 'email_not_found') setErr('email_not_found');
+      else if (ex.fields?.email) setErr(ex.fields.email);
+      else toast(apiMessage(ex, t), 'bad');
     } finally {
       setBusy(false);
     }
@@ -83,10 +85,16 @@ export function Forgot() {
             <label htmlFor="fg-email">{t('auth.email')}</label>
             <input
               id="fg-email" className="ctl" type="email" autoFocus maxLength={160}
-              value={email} onChange={(e) => setEmail(e.target.value)}
+              value={email} onChange={(e) => { setEmail(e.target.value); if (err) setErr(''); }}
               autoComplete="email" inputMode="email"
+              aria-invalid={err ? 'true' : undefined} aria-describedby="fg-email-err"
             />
-            <span className="err">{fieldMessage(err, t)}</span>
+            <span className="err" id="fg-email-err" role="alert">
+              {fieldMessage(err, t)}
+              {err === 'email_not_found' && (
+                <> <Link to="/mo-tai-khoan" style={{ fontWeight: 600 }}>{t('auth.goSignUp')}</Link></>
+              )}
+            </span>
           </div>
 
           <div className="form-actions">

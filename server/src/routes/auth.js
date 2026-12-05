@@ -358,16 +358,39 @@ router.post(
   rateLimit('forgot', 5, 60 * 60 * 1000),
   ash(async (req, res) => {
     const email = clean(req.body?.email, 160).toLowerCase();
+    if (!email || !EMAIL_RE.test(email)) {
+      return res.status(400).json({ code: 'invalid_data', error: 'Invalid data.', fields: { email: 'email_invalid' } });
+    }
+    // Chủ trang chọn báo thẳng khi email chưa có tài khoản, để người dùng
+    // biết mình gõ sai email chứ không ngồi chờ thư. Đổi lại người ngoài dò
+    // được email nào đã đăng ký; giới hạn 5 lần/giờ ở trên làm việc dò chậm.
+    const row = await db.prepare('SELECT * FROM users WHERE email = ?').get(email);
+    if (!row) return res.status(404).json({ code: 'email_not_found', error: 'No account with this email.' });
+
     res.json({ ok: true });                 // trả lời ngay, việc gửi thư làm sau
-    afterResponse('forgot', () => sendResetFor(email));
+    afterResponse('forgot', () => sendResetFor(row));
   }),
 );
 
-/** Phần chạy sau khi đã trả lời /auth/forgot: tạo mã và gửi thư nếu email có tài khoản. */
-async function sendResetFor(email) {
-    if (!email || !EMAIL_RE.test(email)) return;
-    const row = await db.prepare('SELECT * FROM users WHERE email = ?').get(email);
-    if (!row) return;
+/**
+ * GET /api/auth/email-status?email=  — email đã có tài khoản chưa.
+ * Trang mở tài khoản gọi khi người dùng gõ xong ô email, để báo trùng ngay
+ * thay vì đợi bấm nút. Kết quả này máy chủ cũng trả khi đăng ký (409), nên
+ * không lộ thêm gì; chỉ giới hạn số lần để khỏi bị dùng dò hàng loạt.
+ */
+router.get(
+  '/auth/email-status',
+  rateLimit('email-status', 30, 10 * 60 * 1000),
+  ash(async (req, res) => {
+    const email = clean(req.query?.email, 160).toLowerCase();
+    if (!email || !EMAIL_RE.test(email)) return res.json({ valid: false, exists: false });
+    const row = await db.prepare('SELECT id FROM users WHERE email = ?').get(email);
+    res.json({ valid: true, exists: !!row });
+  }),
+);
+
+/** Phần chạy sau khi đã trả lời /auth/forgot: tạo mã và gửi thư đặt lại mật khẩu. */
+async function sendResetFor(row) {
 
     await sweepResets();
     // Mỗi người chỉ giữ một mã còn sống; xin mã mới thì mã cũ hết dùng
