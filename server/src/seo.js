@@ -19,7 +19,7 @@ import { CATEGORIES, GROUP_BY_ID, SUB_BY_ID } from './lib/taxonomy.js';
 
 const SITE_NAME = 'Góc Rao Vặt Việt';
 /** Tên người đăng mà tools/dong-bo-nvrv gắn cho tin đồng bộ về. */
-const IMPORTED_SELLER = 'Người Việt Rao Vặt';
+const IMPORTED_SELLER = 'Góc Rao Vặt Việt';
 const DEFAULT_TITLE = 'Góc Rao Vặt Việt — Chợ rao vặt của người Việt tại Hoa Kỳ';
 const DEFAULT_DESC =
   'Nhà cho thuê, phòng ở ghép, việc nail, việc hãng, xe bán, sang nhượng cơ sở và dịch vụ trong cộng đồng người Việt tại Hoa Kỳ. Đăng tin miễn phí.';
