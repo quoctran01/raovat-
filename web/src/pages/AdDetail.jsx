@@ -6,7 +6,7 @@ import { useMeta, usePrefs, useToast } from '../store';
 import { AdCard, Price } from '../components/AdCard';
 import { Modal, SafetyNotice, Crumbs } from '../components/Misc';
 import { apiMessage, fmtPhone, groupVars, initials, maskPhone, timeAgo, daysLeft, nf, REPORT_REASONS } from '../lib/format';
-import { useI18n, localeOf } from '../i18n';
+import { useI18n, localeOf, usePageTitle } from '../i18n';
 
 export function AdDetail() {
   const { id } = useParams();
@@ -32,10 +32,7 @@ export function AdDetail() {
     return () => { alive = false; };
   }, [id]);
 
-  useEffect(() => {
-    if (state.ad) document.title = `${state.ad.title} — ${t('app.name')}`;
-    return () => { document.title = t('app.title'); };
-  }, [state.ad, t]);
+  usePageTitle(state.ad ? `${state.ad.title} — ${t('app.name')}` : '');
 
   if (state.loading) {
     return (

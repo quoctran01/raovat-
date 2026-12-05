@@ -265,6 +265,7 @@ const vi = {
 
   'guide.title': 'Thể lệ đăng tin',
   'guide.titleEn': 'Rules',
+  'guide.docTitle': 'Thể lệ đăng tin, giá biểu và giao dịch an toàn',
   'guide.sub': 'Trang này là chợ rao vặt của cộng đồng. Tin do người dùng tự đăng, trang không môi giới, không giữ tiền và không bảo đảm cho bất cứ giao dịch nào.',
   'guide.crumb': 'Thể lệ và hướng dẫn',
   'guide.steps': 'Đăng tin trong ba bước',
@@ -789,6 +790,7 @@ const en = {
 
   'guide.title': 'Posting rules',
   'guide.titleEn': 'Thể lệ',
+  'guide.docTitle': 'Posting rules, rates and staying safe',
   'guide.sub': 'This is a community classifieds board. Members post their own listings. We are not a broker, we never hold money, and we do not guarantee any deal.',
   'guide.crumb': 'Rules and help',
   'guide.steps': 'Post in three steps',
@@ -1073,12 +1075,26 @@ function detect() {
 const I18nCtx = createContext(null);
 export const useI18n = () => useContext(I18nCtx);
 
+/**
+ * Đặt tiêu đề tab theo từng trang. Máy chủ đã dựng sẵn đúng tiêu đề này trong
+ * HTML (server/src/seo.js), nên hai bên phải khớp nhau. Bỏ trống thì dùng
+ * tiêu đề chung của trang.
+ */
+export function usePageTitle(title) {
+  const { t } = useI18n();
+  useEffect(() => {
+    document.title = title || t('app.title');
+    // Rời trang thì trả về tiêu đề chung, để trang kế không mang tiêu đề cũ
+    return () => { document.title = t('app.title'); };
+  }, [title, t]);
+}
+
 export function I18nProvider({ children }) {
   const [lang, setLangState] = useState(detect);
 
   useEffect(() => {
     document.documentElement.lang = lang;
-    document.title = DICTS[lang]['app.title'];
+    // Tiêu đề tab do từng trang tự đặt qua usePageTitle, đừng ghi đè ở đây
     try { localStorage.setItem(LS_KEY, JSON.stringify(lang)); } catch { /* bỏ qua */ }
   }, [lang]);
 

@@ -4,7 +4,8 @@
   "outputDirectory": "web/dist",
   "functions": {
     "api/**": {
-      "maxDuration": 30
+      "maxDuration": 30,
+      "includeFiles": "web/dist/index.html"
     }
   },
   "rewrites": [
@@ -14,7 +15,7 @@
     },
     {
       "source": "/((?!api/).*)",
-      "destination": "/index.html"
+      "destination": "/api/index"
     }
   ],
   "headers": [

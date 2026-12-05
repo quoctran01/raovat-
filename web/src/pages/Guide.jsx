@@ -2,12 +2,13 @@ import { useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Icon } from '../icons';
 import { useMeta } from '../store';
-import { useI18n } from '../i18n';
+import { useI18n, usePageTitle } from '../i18n';
 import { Crumbs, SafetyNotice } from '../components/Misc';
 
 export function Guide() {
   const { adDays, counts } = useMeta();
   const { t } = useI18n();
+  usePageTitle(`${t('guide.docTitle')} — ${t('app.name')}`);
   const loc = useLocation();
 
   // Cuộn tới đúng phần khi địa chỉ có dấu thăng, ví dụ /huong-dan#gia-bieu

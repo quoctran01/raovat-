@@ -10,6 +10,7 @@ import { router as uploadsRouter } from './routes/uploads.js';
 import { router as adminRouter } from './routes/admin.js';
 import { router as importRouter } from './routes/import.js';
 import { router as authRouter, attachUser } from './routes/auth.js';
+import { mountSeo, templateExists } from './seo.js';
 
 /* ==========================================================================
    Dựng ứng dụng Express. Tách khỏi index.js để dùng được ở hai nơi:
@@ -82,13 +83,14 @@ app.use('/api', (req, res) => res.status(404).json({ error: 'Không có tuyến 
 
 // Trang web.
 //
-// Trên Vercel phần này do mạng phân phối của họ lo: tập tin tĩnh và đường
-// dẫn dự phòng về index.html đã khai trong vercel.json, nên hàm không bao giờ
-// được gọi tới đây. Giữ lại cho trường hợp chạy một máy chủ duy nhất.
-if (!TREN_VERCEL && fs.existsSync(path.join(WEB_DIST, 'index.html'))) {
-  app.use(express.static(WEB_DIST, { index: false, maxAge: '1h' }));
-  app.get('*', (req, res) => res.sendFile(path.join(WEB_DIST, 'index.html')));
-} else if (!TREN_VERCEL) {
+// Trên Vercel: tập tin tĩnh và trang nhà "/" do mạng phân phối của họ phục vụ
+// thẳng; mọi địa chỉ còn lại (vd. /tin/abc, /muc/nha, /robots.txt) được
+// vercel.json chuyển vào đây để dựng thẻ <head> SEO theo từng trang.
+// Chạy một máy chủ duy nhất thì phục vụ luôn tập tin tĩnh.
+if (TREN_VERCEL || templateExists()) {
+  if (!TREN_VERCEL) app.use(express.static(WEB_DIST, { index: false, maxAge: '1h' }));
+  mountSeo(app);
+} else {
   app.get('/', (req, res) => {
     res
       .status(200)

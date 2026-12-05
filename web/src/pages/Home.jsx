@@ -8,7 +8,7 @@ import { Filters } from '../components/Filters';
 import { Pagination } from '../components/Pagination';
 import { SafetyNotice } from '../components/Misc';
 import { apiMessage, digits, nf } from '../lib/format';
-import { useI18n } from '../i18n';
+import { useI18n, usePageTitle } from '../i18n';
 
 const PER_PAGE = 24;
 
@@ -169,6 +169,8 @@ export function Home() {
   if (filters.luu) activeTags.push({ key: 'luu', text: t('filter.onlySaved') });
 
   const isCatPage = !!catId;
+  // Khớp với tiêu đề máy chủ dựng sẵn trong server/src/seo.js
+  usePageTitle(pageGroup ? `${tCat(pageGroup)} — ${t('app.tagline')} | ${t('app.name')}` : '');
 
   return (
     <>
