@@ -205,6 +205,9 @@ button, input, select, textarea { font: inherit; color: inherit }
   display: grid; place-items: center; font-size: 21px; box-shadow: var(--shadow-1);
 }
 .brand-name { font-family: var(--font-display); font-size: 20px; font-weight: 700; letter-spacing: -.01em; line-height: 1.05 }
+/* Tên và dòng mô tả xếp dọc. Không dùng <br>: trên điện thoại dòng mô tả bị
+   ẩn nhưng <br> vẫn giữ một dòng trống, đẩy tên lệch lên trên ô logo. */
+.brand-text { display: flex; flex-direction: column; min-width: 0 }
 .brand-sub { font-size: 10.5px; letter-spacing: .14em; text-transform: uppercase; color: var(--fg-faint); font-weight: 600 }
 
 .searchbar {
@@ -242,11 +245,23 @@ button, input, select, textarea { font: inherit; color: inherit }
   /* Trái tim "Tin đã lưu" đã có trong menu ngăn kéo → ẩn ở đầu trang cho gọn,
      để menu + thương hiệu + đổi nền + nút Đăng tin vừa đúng một hàng. */
   .head-actions .has-count { display: none }
-  .brand { min-width: 0 }
+  /* Thương hiệu co lại khi màn hẹp (gốc 0, lấy phần còn trống) để các nút
+     luôn nằm cùng một hàng; flex: none làm nút rớt xuống dòng ở máy 360px. */
+  .brand { flex: 1 1 0; min-width: 0 }
   .brand-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block }
   .brand-sub { display: none }
   .menu-toggle { display: inline-grid }
   .only-wide { display: none !important }
+}
+@media (max-width: 400px) {
+  .masthead .wrap { column-gap: 8px }
+  .brand { gap: 8px }
+  .brand-mark { width: 36px; height: 36px; font-size: 19px }
+  .brand-name { font-size: 16.5px }
+}
+@media (max-width: 360px) {
+  .brand-name { font-size: 15px }
+  .head-actions { gap: 4px }
 }
 
 /* ---------------- dải danh mục ---------------- */

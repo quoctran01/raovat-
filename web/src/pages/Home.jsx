@@ -6,7 +6,7 @@ import { useMeta, usePrefs, useToast } from '../store';
 import { AdCard, CardSkeleton } from '../components/AdCard';
 import { Filters } from '../components/Filters';
 import { Pagination } from '../components/Pagination';
-import { SafetyNotice } from '../components/Misc';
+import { SafetyNotice, NotFound } from '../components/Misc';
 import { apiMessage, digits, nf } from '../lib/format';
 import { useI18n, usePageTitle } from '../i18n';
 
@@ -171,6 +171,10 @@ export function Home() {
   const isCatPage = !!catId;
   // Khớp với tiêu đề máy chủ dựng sẵn trong server/src/seo.js
   usePageTitle(pageGroup ? `${tCat(pageGroup)} — ${t('app.tagline')} | ${t('app.name')}` : '');
+
+  // /muc/<mã lạ>: máy chủ đã trả 404, giao diện cũng báo không có trang này
+  // thay vì hiện "0 tin, xoá bộ lọc" như thể người dùng lọc sai.
+  if (catId && !meta.loading && !meta.error && !pageGroup && !meta.subById.get(catId)) return <NotFound />;
 
   return (
     <>

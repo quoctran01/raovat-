@@ -95,9 +95,8 @@ export function Header() {
 
           <Link className="brand" to="/">
             <span className="brand-mark" aria-hidden="true"><Icon name="megaphone" /></span>
-            <span>
+            <span className="brand-text">
               <span className="brand-name">{t('app.name')}</span>
-              <br />
               <span className="brand-sub">{t('app.tagline')}</span>
             </span>
           </Link>

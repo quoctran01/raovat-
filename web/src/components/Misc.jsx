@@ -5,6 +5,23 @@ import { useMeta, useToast } from '../store';
 import { useI18n } from '../i18n';
 import { CONTACT } from '../lib/contact';
 
+/* ---------------- trang không tồn tại ---------------- */
+export function NotFound() {
+  const { t } = useI18n();
+  return (
+    <div className="wrap page narrow">
+      <div className="empty">
+        <Icon name="search" />
+        <h3>{t('err.404.title')}</h3>
+        <p>{t('err.404.sub')}</p>
+        <div className="center-row">
+          <Link className="btn btn-primary" to="/">{t('err.home')}</Link>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 /* ---------------- thông báo nổi ---------------- */
 export function Toasts() {
   const { toasts } = useToast();

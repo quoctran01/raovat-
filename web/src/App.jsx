@@ -5,7 +5,7 @@ import { AppProvider, useMeta } from './store';
 import { AuthProvider } from './auth';
 import { I18nProvider, useI18n } from './i18n';
 import { Header, TopBar } from './components/Header';
-import { Footer, Toasts } from './components/Misc';
+import { Footer, Toasts, NotFound } from './components/Misc';
 import { Home } from './pages/Home';
 import { AdDetail } from './pages/AdDetail';
 import { PostAd } from './pages/PostAd';
@@ -65,21 +65,6 @@ function ServerBanner() {
   );
 }
 
-function NotFound() {
-  const { t } = useI18n();
-  return (
-    <div className="wrap page narrow">
-      <div className="empty">
-        <Icon name="search" />
-        <h3>{t('err.404.title')}</h3>
-        <p>{t('err.404.sub')}</p>
-        <div className="center-row">
-          <Link className="btn btn-primary" to="/">{t('err.home')}</Link>
-        </div>
-      </div>
-    </div>
-  );
-}
 
 function Shell() {
   return (
