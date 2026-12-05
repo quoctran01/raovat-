@@ -1,5 +1,6 @@
 import crypto from 'node:crypto';
 import { ADMIN_PASSWORD, ADMIN_EMAILS, SESSION_SECRET } from '../config.js';
+import { can } from './roles.js';
 
 const COOKIE = 'rv_admin';
 const TTL_MS = 7 * 24 * 60 * 60 * 1000;
@@ -66,41 +67,42 @@ export function clearAdminCookie(res) {
   res.setHeader('Set-Cookie', `${COOKIE}=; Path=/; Max-Age=0; HttpOnly; SameSite=Lax`);
 }
 
-/** Chặn các tuyến quản trị. */
 /**
- * Tài khoản đang đăng nhập có quyền quản trị không: email nằm trong
- * ADMIN_EMAILS VÀ đã xác minh. Bắt buộc xác minh, vì không thì ai đăng ký
- * trước bằng đúng địa chỉ đó (mà chưa chứng minh được là chủ hộp thư) sẽ
- * nhận luôn quyền quản trị.
+ * Chặn tuyến quản trị theo quyền (xem lib/roles.js). Qua được khi:
+ *   - tài khoản đang đăng nhập có quyền `perm`, hoặc
+ *   - có cookie của mật khẩu quản trị (ADMIN_PASSWORD) — đường dự phòng,
+ *     được toàn quyền như admin.
+ * Đã đăng nhập bằng tài khoản có vào được khu quản trị nhưng thiếu đúng quyền
+ * này (vd. kiểm duyệt viên mở mục người dùng) thì trả 403 chứ không 401, để
+ * trang không bật ra ô nhập mật khẩu.
  */
-export function isAdminUser(user) {
-  return !!(user && user.email_verified && ADMIN_EMAILS.includes(String(user.email).toLowerCase()));
+export function requirePermission(perm) {
+  return (req, res, next) => {
+    if (can(req.user, perm)) {
+      req.adminVia = 'account';
+      return next();
+    }
+    const cookies = parseCookies(req.headers.cookie);
+    const token = cookies[COOKIE] || req.headers['x-admin-token'];
+    if (ADMIN_PASSWORD && verifyToken(token)) {
+      req.adminVia = 'password';
+      return next();
+    }
+    if (!ADMIN_PASSWORD && !ADMIN_EMAILS.length) {
+      return res.status(503).json({
+        code: 'admin_disabled',
+        error: 'Chua dat ADMIN_PASSWORD trong tap tin .env cua may chu.',
+      });
+    }
+    if (can(req.user, 'admin.access')) {
+      return res.status(403).json({ code: 'forbidden', error: 'Ban khong co quyen lam viec nay.' });
+    }
+    return res.status(401).json({ code: 'admin_auth_required', error: 'Can dang nhap quan tri.' });
+  };
 }
 
-/**
- * Vào được khu quản trị bằng một trong hai cách:
- *   - đăng nhập bằng tài khoản có quyền quản trị (isAdminUser), hoặc
- *   - cookie quản trị lấy được bằng ADMIN_PASSWORD (đường dự phòng).
- */
-export function requireAdmin(req, res, next) {
-  if (isAdminUser(req.user)) {
-    req.adminVia = 'account';
-    return next();
-  }
-  if (!ADMIN_PASSWORD && !ADMIN_EMAILS.length) {
-    return res.status(503).json({
-      code: 'admin_disabled',
-      error: 'Chua dat ADMIN_PASSWORD trong tap tin .env cua may chu.',
-    });
-  }
-  const cookies = parseCookies(req.headers.cookie);
-  const token = cookies[COOKIE] || req.headers['x-admin-token'];
-  if (!ADMIN_PASSWORD || !verifyToken(token)) {
-    return res.status(401).json({ code: 'admin_auth_required', error: 'Can dang nhap quan tri.' });
-  }
-  req.adminVia = 'password';
-  next();
-}
+/** Vào khu quản trị (kiểm duyệt viên trở lên). */
+export const requireAdmin = requirePermission('admin.access');
 
 /** Mã quản lý tin, người đăng dùng để sửa hoặc xoá tin của mình. */
 export const newManageToken = () => crypto.randomBytes(24).toString('hex');

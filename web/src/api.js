@@ -100,4 +100,6 @@ export const api = {
   adminUpdateAd: (id, body) => request(`/api/admin/ads/${encodeURIComponent(id)}`, { method: 'PATCH', body }),
   adminDeleteAd: (id) => request(`/api/admin/ads/${encodeURIComponent(id)}`, { method: 'DELETE' }),
   adminReports: () => request('/api/admin/reports'),
+  adminUsers: (params) => request(`/api/admin/users${qs(params)}`),
+  adminSetRole: (id, role) => request(`/api/admin/users/${encodeURIComponent(id)}`, { method: 'PATCH', body: { role } }),
 };

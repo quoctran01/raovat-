@@ -1,9 +1,11 @@
 import express from 'express';
 import { db, rowToAd } from '../db.js';
-import { AD_DAYS } from '../config.js';
+import { AD_DAYS, ADMIN_EMAILS } from '../config.js';
 import {
-  checkPassword, makeToken, setAdminCookie, clearAdminCookie, requireAdmin,
+  checkPassword, makeToken, setAdminCookie, clearAdminCookie, requireAdmin, requirePermission,
 } from '../lib/auth.js';
+import { ROLES, ALL_PERMISSIONS, roleOf, permissionsOf, isOwner } from '../lib/roles.js';
+import { clean } from '../lib/text.js';
 import { rateLimit } from '../lib/rateLimit.js';
 import { parseListQuery } from '../lib/validate.js';
 import { normalize } from '../lib/text.js';
@@ -35,7 +37,16 @@ router.post('/admin/logout', (req, res) => {
 });
 
 /* GET /api/admin/me — kiểm tra phiên còn hiệu lực */
-router.get('/admin/me', requireAdmin, (req, res) => res.json({ ok: true, via: req.adminVia }));
+router.get('/admin/me', requireAdmin, (req, res) => {
+  // Vào bằng mật khẩu quản trị thì được toàn quyền như admin
+  const byPassword = req.adminVia === 'password';
+  res.json({
+    ok: true,
+    via: req.adminVia,
+    role: byPassword ? 'admin' : roleOf(req.user),
+    permissions: byPassword ? ALL_PERMISSIONS : permissionsOf(req.user),
+  });
+});
 
 /* GET /api/admin/stats */
 router.get('/admin/stats', requireAdmin, ash(async (req, res) => {
@@ -100,7 +111,7 @@ router.get('/admin/ads', requireAdmin, ash(async (req, res) => {
 }));
 
 /* PATCH /api/admin/ads/:id — ẩn, hiện, đánh dấu nổi bật, gia hạn */
-router.patch('/admin/ads/:id', requireAdmin, ash(async (req, res) => {
+router.patch('/admin/ads/:id', requirePermission('ads.moderate'), ash(async (req, res) => {
   const id = String(req.params.id);
   const row = await db.prepare('SELECT * FROM ads WHERE id = ?').get(id);
   if (!row) return res.status(404).json({ code: 'ad_not_found', error: 'Không tìm thấy tin này.' });
@@ -129,7 +140,7 @@ router.patch('/admin/ads/:id', requireAdmin, ash(async (req, res) => {
 }));
 
 /* DELETE /api/admin/ads/:id */
-router.delete('/admin/ads/:id', requireAdmin, ash(async (req, res) => {
+router.delete('/admin/ads/:id', requirePermission('ads.moderate'), ash(async (req, res) => {
   const id = String(req.params.id);
   const info = await db.prepare('DELETE FROM ads WHERE id = ?').run(id);
   await db.prepare('DELETE FROM reports WHERE ad_id = ?').run(id);
@@ -138,7 +149,7 @@ router.delete('/admin/ads/:id', requireAdmin, ash(async (req, res) => {
 }));
 
 /* GET /api/admin/reports */
-router.get('/admin/reports', requireAdmin, ash(async (req, res) => {
+router.get('/admin/reports', requirePermission('reports.view'), ash(async (req, res) => {
   const items = (await db
     .prepare(
       `SELECT r.id, r.ad_id AS adId, r.reason, r.note, r.handled, r.created_at AS createdAt,
@@ -149,4 +160,79 @@ router.get('/admin/reports', requireAdmin, ash(async (req, res) => {
     .all())
     .map((r) => ({ ...r, handled: !!r.handled, createdAt: Number(r.createdAt) }));
   res.json({ items });
+}));
+
+/* ------------------------------------------------------------------ *
+ * Người dùng
+ * ------------------------------------------------------------------ */
+
+const userRow = (r) => ({
+  id: r.id,
+  email: r.email,
+  name: r.name,
+  phone: r.phone || '',
+  emailVerified: !!r.email_verified,
+  role: roleOf(r),
+  owner: isOwner(r),
+  ads: Number(r.ad_count || 0),
+  createdAt: Number(r.created_at),
+  lastSeen: Number(r.last_seen || 0),
+});
+
+/* GET /api/admin/users?q=&role=&page= */
+router.get('/admin/users', requirePermission('users.view'), ash(async (req, res) => {
+  const q = clean(req.query.q, 80).toLowerCase();
+  const role = ROLES.includes(req.query.role) ? req.query.role : '';
+  const page = Math.max(1, Math.min(500, Number.parseInt(req.query.page, 10) || 1));
+  const perPage = 50;
+
+  const where = [];
+  const params = [];
+  if (q) { where.push('(lower(u.email) LIKE ? OR lower(u.name) LIKE ?)'); params.push(`%${q}%`, `%${q}%`); }
+  if (role) {
+    // Lọc theo vai trò ĐANG CÓ HIỆU LỰC (giống roleOf): chủ trang luôn là admin,
+    // tài khoản chưa xác minh luôn là user dù cột role ghi gì.
+    const owners = ADMIN_EMAILS.length ? ADMIN_EMAILS : [''];
+    where.push(`(CASE
+      WHEN u.email_verified = 1 AND lower(u.email) IN (${owners.map(() => '?').join(',')}) THEN 'admin'
+      WHEN u.email_verified = 1 AND u.role IN ('mod', 'admin') THEN u.role
+      ELSE 'user' END) = ?`);
+    params.push(...owners, role);
+  }
+  const sql = where.length ? `WHERE ${where.join(' AND ')}` : '';
+
+  const total = Number((await db.prepare(`SELECT COUNT(*) AS n FROM users u ${sql}`).get(...params))?.n || 0);
+  const items = (await db
+    .prepare(
+      `SELECT u.*, (SELECT COUNT(*) FROM ads a WHERE a.user_id = u.id) AS ad_count
+       FROM users u ${sql}
+       ORDER BY u.created_at DESC LIMIT ? OFFSET ?`,
+    )
+    .all(...params, perPage, (page - 1) * perPage))
+    .map(userRow);
+
+  res.json({ items, total, page, perPage, hasMore: page * perPage < total });
+}));
+
+/* PATCH /api/admin/users/:id  { role } */
+router.patch('/admin/users/:id', requirePermission('users.manage'), ash(async (req, res) => {
+  const role = String(req.body?.role || '');
+  if (!ROLES.includes(role)) return res.status(400).json({ code: 'invalid_role', error: 'Vai trò không hợp lệ.' });
+
+  const row = await db.prepare('SELECT * FROM users WHERE id = ?').get(String(req.params.id));
+  if (!row) return res.status(404).json({ code: 'user_not_found', error: 'Không tìm thấy tài khoản.' });
+
+  // Chủ trang luôn là admin; tự đổi vai trò của mình dễ tự khoá mình ra ngoài
+  if (isOwner(row)) return res.status(400).json({ code: 'owner_locked', error: 'Không đổi được vai trò của chủ trang.' });
+  if (req.user && req.user.id === row.id) return res.status(400).json({ code: 'self_role', error: 'Không tự đổi vai trò của mình.' });
+  // Vai trò trên `user` chỉ có hiệu lực khi email đã xác minh, nên chặn luôn từ đầu
+  if (role !== 'user' && !row.email_verified) {
+    return res.status(400).json({ code: 'role_unverified', error: 'Tài khoản chưa xác minh email.' });
+  }
+
+  await db.prepare('UPDATE users SET role = ? WHERE id = ?').run(role, row.id);
+  const fresh = await db.prepare(
+    'SELECT u.*, (SELECT COUNT(*) FROM ads a WHERE a.user_id = u.id) AS ad_count FROM users u WHERE u.id = ?',
+  ).get(row.id);
+  res.json({ user: userRow(fresh) });
 }));

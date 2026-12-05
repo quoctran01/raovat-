@@ -87,6 +87,7 @@ const COT_THEM = [
   ['users', 'token_version', 'ALTER TABLE users ADD COLUMN token_version INTEGER NOT NULL DEFAULT 1'],
   ['users', 'email_verified', 'ALTER TABLE users ADD COLUMN email_verified INTEGER NOT NULL DEFAULT 0'],
   ['ads', 'user_id', "ALTER TABLE ads ADD COLUMN user_id TEXT NOT NULL DEFAULT ''"],
+  ['users', 'role', "ALTER TABLE users ADD COLUMN role TEXT NOT NULL DEFAULT 'user'"],
 ];
 
 async function cot(bang) {
