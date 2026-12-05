@@ -244,6 +244,8 @@ export function mountSeo(app) {
         [
           'User-agent: *',
           'Allow: /',
+          'Allow: /api/meta',
+          'Allow: /api/ads',
           'Disallow: /api/',
           ...PRIVATE.map((x) => `Disallow: ${x}`),
           '',
