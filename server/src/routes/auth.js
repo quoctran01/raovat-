@@ -6,6 +6,19 @@ import { sendMail, resetEmail, verifyEmailMessage } from '../lib/mailer.js';
 import { rateLimit } from '../lib/rateLimit.js';
 import { clean, normalizePhone } from '../lib/text.js';
 import { ash } from '../lib/ash.js';
+import { waitUntil } from '@vercel/functions';
+
+/*
+ * Chạy một việc sau khi đã trả lời trình duyệt (vd. gửi thư).
+ * Trên Vercel, hàm bị đóng băng ngay khi trả lời xong, nên promise để trôi
+ * không bao giờ chạy hết: thư không đi mà cũng không có log lỗi nào.
+ * waitUntil giữ hàm sống tới khi việc xong. Ngoài Vercel thì nó không làm gì,
+ * promise vẫn chạy như thường. Luôn có .catch: promise reject mà bị bỏ rơi
+ * thì Node tắt cả tiến trình.
+ */
+function afterResponse(label, work) {
+  waitUntil(Promise.resolve().then(work).catch((e) => console.error(`[${label}]`, e.message)));
+}
 
 export const router = express.Router();
 
@@ -230,10 +243,8 @@ router.post(
     setSessionCookie(res, makeSession(id, 1));
     res.status(201).json({ user: publicUser(created) });
 
-    // Gửi thư sau khi đã trả lời, nên không await. Nhưng phải có .catch:
-    // promise bị bỏ rơi mà reject thì Node tắt cả tiến trình, và cả trang
-    // sập chỉ vì một lá thư xác minh không gửi được.
-    issueVerification(created).catch((e) => console.error('[verify]', e.message));
+    // Gửi thư sau khi đã trả lời để người dùng không phải chờ.
+    afterResponse('verify', () => issueVerification(created));
   }),
 );
 
@@ -348,7 +359,12 @@ router.post(
   ash(async (req, res) => {
     const email = clean(req.body?.email, 160).toLowerCase();
     res.json({ ok: true });                 // trả lời ngay, việc gửi thư làm sau
+    afterResponse('forgot', () => sendResetFor(email));
+  }),
+);
 
+/** Phần chạy sau khi đã trả lời /auth/forgot: tạo mã và gửi thư nếu email có tài khoản. */
+async function sendResetFor(email) {
     if (!email || !EMAIL_RE.test(email)) return;
     const row = await db.prepare('SELECT * FROM users WHERE email = ?').get(email);
     if (!row) return;
@@ -367,8 +383,7 @@ router.post(
     } catch (e) {
       console.error('[mail] loi khi gui thu dat lai mat khau:', e.message);
     }
-  }),
-);
+}
 
 /** GET /api/auth/reset/:token — mã còn dùng được không, để trang báo sớm cho người dùng */
 router.get('/auth/reset/:token', ash(async (req, res) => {

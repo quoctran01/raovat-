@@ -55,6 +55,7 @@ export async function sendMail(msg) {
 
   try {
     await t.sendMail({ from: MAIL.from, to: msg.to, subject: msg.subject, text: msg.text, html: msg.html });
+    console.log('[mail] Da gui:', msg.subject);
     return { sent: true };
   } catch (e) {
     console.error('[mail] Gui that bai cho', msg.to, '-', e.message);
