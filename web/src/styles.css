@@ -236,9 +236,14 @@ button, input, select, textarea { font: inherit; color: inherit }
   .btn-post { padding-inline: 12px }
 }
 @media (max-width: 880px) {
-  .masthead .wrap { flex-wrap: wrap; row-gap: 10px }
+  .masthead .wrap { flex-wrap: wrap; row-gap: 10px; column-gap: 10px }
   .searchbar { order: 3; flex-basis: 100% }
   .head-actions { margin-left: auto }
+  /* Trái tim "Tin đã lưu" đã có trong menu ngăn kéo → ẩn ở đầu trang cho gọn,
+     để menu + thương hiệu + đổi nền + nút Đăng tin vừa đúng một hàng. */
+  .head-actions .has-count { display: none }
+  .brand { min-width: 0 }
+  .brand-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block }
   .brand-sub { display: none }
   .menu-toggle { display: inline-grid }
   .only-wide { display: none !important }
