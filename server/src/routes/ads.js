@@ -6,13 +6,18 @@ import { parseListQuery, validateAd, LIMITS } from '../lib/validate.js';
 import { normalize, clean, slugify } from '../lib/text.js';
 import { newAdId, newManageToken } from '../lib/auth.js';
 import { rateLimit, rateLimitOnSuccess, clientIp } from '../lib/rateLimit.js';
-import { requireUser, requireVerified } from './auth.js';
+import { requireUser, requireVerified } from './auth.js';
 import { ash } from '../lib/ash.js';
 
 export const router = express.Router();
 
 const DAY_MS = 86_400_000;
 const bool = (b) => (b ? 1 : 0);
+
+// Tên người đăng dành riêng cho tin chính thức/đồng bộ của trang. Người dùng
+// đặt trùng là mạo danh, nên chặn (so khớp sau khi bỏ dấu, không phân biệt hoa thường).
+const SELLER_DANH_RIENG = new Set(['goc rao vat viet', 'nguoi viet rao vat']);
+const sellerBiCam = (s) => SELLER_DANH_RIENG.has(normalize(s));
 
 /* ------------------------------------------------------------------ *
  * Đếm lượt xem: mỗi người một tin chỉ tính một lần trong 30 phút.
@@ -200,6 +205,9 @@ router.post(
     if (!check.ok) return res.status(400).json({ code: 'invalid_data', error: 'Dữ liệu chưa hợp lệ.', fields: check.errors });
 
     const v = check.value;
+    if (sellerBiCam(v.seller)) {
+      return res.status(400).json({ code: 'invalid_data', error: 'Dữ liệu chưa hợp lệ.', fields: { seller: 'seller_reserved' } });
+    }
     const now = Date.now();
     const id = newAdId();
     const manageToken = newManageToken();
@@ -211,7 +219,8 @@ router.post(
        VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
     ).run(
       id, v.cat, v.title, v.price, v.unit, v.city, v.area, v.descr, v.seller, v.phone, v.email,
-      JSON.stringify(v.images), bool(v.featured), 'live', v.searchText, manageToken, clientIp(req),
+      // featured do quản trị đặt, không nhận từ người đăng: tin mới luôn 0.
+      JSON.stringify(v.images), 0, 'live', v.searchText, manageToken, clientIp(req),
       req.user.id,
       now, now, now + AD_DAYS * DAY_MS,
     );
@@ -261,13 +270,17 @@ router.patch('/ads/:id', rateLimit('edit-ad', 40, 60 * 60 * 1000), ash(async (re
     phone: req.body.phone ?? row.phone,
     email: req.body.email ?? row.email,
     images: req.body.images ?? JSON.parse(row.images || '[]'),
-    featured: req.body.featured ?? !!row.featured,
+    // featured do quản trị đặt: giữ nguyên giá trị hiện có, không nhận từ người đăng.
+    featured: !!row.featured,
   };
 
   const check = validateAd(merged);
   if (!check.ok) return res.status(400).json({ code: 'invalid_data', error: 'Dữ liệu chưa hợp lệ.', fields: check.errors });
 
   const v = check.value;
+  if (sellerBiCam(v.seller)) {
+    return res.status(400).json({ code: 'invalid_data', error: 'Dữ liệu chưa hợp lệ.', fields: { seller: 'seller_reserved' } });
+  }
   await db.prepare(
     `UPDATE ads SET cat=?, title=?, price=?, unit=?, city=?, area=?, descr=?, seller=?, phone=?,
                     email=?, images=?, featured=?, search_text=?, updated_at=?

@@ -18,8 +18,6 @@ import { WEB_DIST, APP_URL } from './config.js';
 import { CATEGORIES, GROUP_BY_ID, SUB_BY_ID } from './lib/taxonomy.js';
 
 const SITE_NAME = 'Góc Rao Vặt Việt';
-/** Tên người đăng mà tools/dong-bo-nvrv gắn cho tin đồng bộ về. */
-const IMPORTED_SELLER = 'Góc Rao Vặt Việt';
 const DEFAULT_TITLE = 'Góc Rao Vặt Việt — Chợ rao vặt của người Việt tại Hoa Kỳ';
 const DEFAULT_DESC =
   'Nhà cho thuê, phòng ở ghép, việc nail, việc hãng, xe bán, sang nhượng cơ sở và dịch vụ trong cộng đồng người Việt tại Hoa Kỳ. Đăng tin miễn phí.';
@@ -164,6 +162,9 @@ async function metaFor(req, base) {
     const row = await db.prepare('SELECT * FROM ads WHERE id = ?').get(m[1]);
     if (!row || row.status !== 'live' || Number(row.expires_at) <= Date.now()) return notFound();
     const ad = rowToAd(row);
+    // Tin đồng bộ nhận biết qua dấu nguồn ở cột ip (import:*), không dựa tên
+    // người đăng — người dùng đặt seller trùng tên trang không đánh lừa được.
+    const daDongBo = String(row.ip || '').startsWith('import:');
     const sub = SUB_BY_ID.get(ad.cat);
     const price = fmtPrice(ad);
     const where = ad.city && ad.city !== 'Toàn nước Mỹ' ? ad.city : '';
@@ -181,7 +182,7 @@ async function metaFor(req, base) {
         // Tin đồng bộ từ trang khác mang tên trang nguồn ở ô người đăng, không
         // phải tên nhà tuyển dụng; khai JobPosting cho chúng là khai sai, Google
         // có thể phạt cả trang. Chỉ gắn cho tin người dùng tự đăng.
-        ld: sub && sub.group.id === 'viec' && ad.seller !== IMPORTED_SELLER ? [jobPosting(ad, canonical)] : [],
+        ld: sub && sub.group.id === 'viec' && !daDongBo ? [jobPosting(ad, canonical)] : [],
       },
     };
   }
