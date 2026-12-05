@@ -6,5 +6,5 @@
  */
 export const CONTACT = {
   PHONE: '',
-  EMAIL: '',
+  EMAIL: 'contact@gocraovatviet.com',
 };
