@@ -1069,7 +1069,7 @@ function detect() {
   } catch { /* trình duyệt chặn, dùng mặc định */ }
   // Máy tìm kiếm (Googlebot, Bingbot...) chạy với tiếng Anh, nhưng thẻ <head>
   // máy chủ dựng sẵn là tiếng Việt, nên cho chúng thấy bản tiếng Việt cho khớp.
-  if (/bot|crawl|spider|slurp|lighthouse/i.test(navigator.userAgent || '')) return 'vi';
+  if (/bot|crawl|spider|slurp|google|lighthouse/i.test(navigator.userAgent || '')) return 'vi';
   // Máy đặt tiếng Việt thì mở ra là tiếng Việt, còn lại dùng tiếng Anh.
   const langs = (navigator.languages || [navigator.language || 'vi']).join(',').toLowerCase();
   return langs.includes('vi') ? 'vi' : 'en';
