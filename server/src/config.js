@@ -20,6 +20,10 @@ export const AD_DAYS = Number(process.env.AD_DAYS || 30);
 
 /** Mật khẩu trang quản trị. Bắt buộc đặt trong .env khi chạy thật. */
 export const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || '';
+// Tài khoản người dùng có quyền quản trị, ngăn bằng dấu phẩy. Chỉ có hiệu lực
+// khi email của tài khoản đã xác minh (xem isAdminUser trong lib/auth.js).
+export const ADMIN_EMAILS = (process.env.ADMIN_EMAILS || '')
+  .split(',').map((s) => s.trim().toLowerCase()).filter(Boolean);
 
 /** Khoá ký phiên quản trị. Không đặt thì sinh tạm, khởi động lại là phải đăng nhập lại. */
 export const SECRET_TU_SINH = !process.env.SESSION_SECRET;

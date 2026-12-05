@@ -13,10 +13,12 @@ const TABS = ['reported', 'live', 'hidden', 'expired', 'all'];
 export function Admin() {
   const { t } = useI18n();
   const [auth, setAuth] = useState('checking');   // checking | out | in | off
+  // 'account': vào bằng tài khoản có quyền quản trị; 'password': bằng mật khẩu quản trị
+  const [via, setVia] = useState('password');
 
   useEffect(() => {
     api.adminMe()
-      .then(() => setAuth('in'))
+      .then((r) => { setVia(r?.via || 'password'); setAuth('in'); })
       .catch((e) => setAuth(e.status === 503 ? 'off' : 'out'));
   }, []);
 
@@ -43,7 +45,7 @@ export function Admin() {
 
   if (auth === 'out') return <Login onDone={() => setAuth('in')} />;
 
-  return <Dashboard onLogout={() => setAuth('out')} />;
+  return <Dashboard via={via} onLogout={() => setAuth('out')} />;
 }
 
 /* ------------------------------------------------------------------ */
@@ -99,7 +101,7 @@ function Login({ onDone }) {
 
 /* ------------------------------------------------------------------ */
 
-function Dashboard({ onLogout }) {
+function Dashboard({ via, onLogout }) {
   const { subById } = useMeta();
   const { toast } = useToast();
   const { t, tCat, tCity, lang } = useI18n();
@@ -172,7 +174,11 @@ function Dashboard({ onLogout }) {
           <button className="btn" onClick={() => api.adminReports().then(setReports).catch((e) => toast(apiMessage(e, t), 'bad'))}>
             <Icon name="flag" /> {t('admin.reportList')}
           </button>
-          <button className="btn btn-danger" onClick={logout}><Icon name="logout" /> {t('admin.logout')}</button>
+          {/* Vào bằng tài khoản thì thoát tài khoản ở menu trên cùng; nút này chỉ
+              xoá cookie của mật khẩu quản trị nên không có tác dụng ở đây. */}
+          {via !== 'account' && (
+            <button className="btn btn-danger" onClick={logout}><Icon name="logout" /> {t('admin.logout')}</button>
+          )}
         </div>
       </div>
 

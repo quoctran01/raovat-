@@ -1,5 +1,5 @@
 import crypto from 'node:crypto';
-import { ADMIN_PASSWORD, SESSION_SECRET } from '../config.js';
+import { ADMIN_PASSWORD, ADMIN_EMAILS, SESSION_SECRET } from '../config.js';
 
 const COOKIE = 'rv_admin';
 const TTL_MS = 7 * 24 * 60 * 60 * 1000;
@@ -67,8 +67,27 @@ export function clearAdminCookie(res) {
 }
 
 /** Chặn các tuyến quản trị. */
+/**
+ * Tài khoản đang đăng nhập có quyền quản trị không: email nằm trong
+ * ADMIN_EMAILS VÀ đã xác minh. Bắt buộc xác minh, vì không thì ai đăng ký
+ * trước bằng đúng địa chỉ đó (mà chưa chứng minh được là chủ hộp thư) sẽ
+ * nhận luôn quyền quản trị.
+ */
+export function isAdminUser(user) {
+  return !!(user && user.email_verified && ADMIN_EMAILS.includes(String(user.email).toLowerCase()));
+}
+
+/**
+ * Vào được khu quản trị bằng một trong hai cách:
+ *   - đăng nhập bằng tài khoản có quyền quản trị (isAdminUser), hoặc
+ *   - cookie quản trị lấy được bằng ADMIN_PASSWORD (đường dự phòng).
+ */
 export function requireAdmin(req, res, next) {
-  if (!ADMIN_PASSWORD) {
+  if (isAdminUser(req.user)) {
+    req.adminVia = 'account';
+    return next();
+  }
+  if (!ADMIN_PASSWORD && !ADMIN_EMAILS.length) {
     return res.status(503).json({
       code: 'admin_disabled',
       error: 'Chua dat ADMIN_PASSWORD trong tap tin .env cua may chu.',
@@ -76,9 +95,10 @@ export function requireAdmin(req, res, next) {
   }
   const cookies = parseCookies(req.headers.cookie);
   const token = cookies[COOKIE] || req.headers['x-admin-token'];
-  if (!verifyToken(token)) {
+  if (!ADMIN_PASSWORD || !verifyToken(token)) {
     return res.status(401).json({ code: 'admin_auth_required', error: 'Can dang nhap quan tri.' });
   }
+  req.adminVia = 'password';
   next();
 }
 

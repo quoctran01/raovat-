@@ -221,6 +221,11 @@ function UserMenu() {
           <Link className="um-item" to="/tai-khoan" role="menuitem" onClick={() => setOpen(false)}>
             <Icon name="user" /> {t('auth.myAccount')}
           </Link>
+          {user.isAdmin && (
+            <Link className="um-item" to="/quan-tri" role="menuitem" onClick={() => setOpen(false)}>
+              <Icon name="shield" /> {t('admin.crumb')}
+            </Link>
+          )}
           <button className="um-item danger" onClick={out} role="menuitem">
             <Icon name="logout" /> {t('auth.signOut')}
           </button>

@@ -72,6 +72,11 @@ export function Drawer({ onClose }) {
               <Link className="d-item" to="/tai-khoan" onClick={onClose}>
                 <Icon name="user" /> {user.name}
               </Link>
+              {user.isAdmin && (
+                <Link className="d-item" to="/quan-tri" onClick={onClose}>
+                  <Icon name="shield" /> {t('admin.crumb')}
+                </Link>
+              )}
               <button className="d-item" onClick={() => { onClose(); signOut(); }}>
                 <Icon name="logout" /> {t('auth.signOut')}
               </button>

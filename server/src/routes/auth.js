@@ -6,6 +6,7 @@ import { sendMail, resetEmail, verifyEmailMessage } from '../lib/mailer.js';
 import { rateLimit } from '../lib/rateLimit.js';
 import { clean, normalizePhone } from '../lib/text.js';
 import { ash } from '../lib/ash.js';
+import { isAdminUser } from '../lib/auth.js';
 import { waitUntil } from '@vercel/functions';
 
 /*
@@ -182,6 +183,7 @@ const publicUser = (row) => ({
   name: row.name,
   phone: row.phone || '',
   emailVerified: !!row.email_verified,
+  isAdmin: isAdminUser(row),
   createdAt: Number(row.created_at),
 });
 

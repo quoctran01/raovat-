@@ -35,7 +35,7 @@ router.post('/admin/logout', (req, res) => {
 });
 
 /* GET /api/admin/me — kiểm tra phiên còn hiệu lực */
-router.get('/admin/me', requireAdmin, (req, res) => res.json({ ok: true }));
+router.get('/admin/me', requireAdmin, (req, res) => res.json({ ok: true, via: req.adminVia }));
 
 /* GET /api/admin/stats */
 router.get('/admin/stats', requireAdmin, ash(async (req, res) => {
